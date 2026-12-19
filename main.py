@@ -1,7 +1,26 @@
-# Writes the entry text to entry.txt for the grader.
+# Writes the entry text (a Node.js 22 JSON-cleanup program) to entry.txt.
+# The program text is the entry; this wrapper only delivers it.
 import os
 
-ENTRY = '// Keep the first record for each id, then sort survivors by numeric id.\nconst fs = require("node:fs");\n\nconst records = JSON.parse(fs.readFileSync(0, "utf8"));\n\nconst firstById = new Map();\nfor (const record of records) {\n  if (!firstById.has(record.id)) {\n    firstById.set(record.id, record); // later duplicates never replace it\n  }\n}\n\n// Compare ids directly instead of subtracting, so even the largest\n// safe-integer ids order correctly, negatives included.\nconst cleaned = [...firstById.values()].sort((a, b) =>\n  a.id < b.id ? -1 : a.id > b.id ? 1 : 0\n);\n\nprocess.stdout.write(JSON.stringify(cleaned));'
+ENTRY = """// Keep the first record for each id, then sort survivors by numeric id.
+const fs = require("node:fs");
+
+const records = JSON.parse(fs.readFileSync(0, "utf8"));
+
+const firstById = new Map();
+for (const record of records) {
+  if (!firstById.has(record.id)) {
+    firstById.set(record.id, record); // later duplicates never replace it
+  }
+}
+
+// Compare ids directly instead of subtracting, so even the largest
+// safe-integer ids order correctly, negatives included.
+const cleaned = [...firstById.values()].sort((a, b) =>
+  a.id < b.id ? -1 : a.id > b.id ? 1 : 0
+);
+
+process.stdout.write(JSON.stringify(cleaned));"""
 
 
 def main():
